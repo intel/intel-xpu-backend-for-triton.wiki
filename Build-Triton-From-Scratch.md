@@ -4,12 +4,11 @@ This BKC is for the full building process for Triton. It offers a guide to setup
 - [2. Env Setting](#2-env-setting)
   - [2.1. XPU Specific env setting](#21-xpu-specific-env-setting)
 - [3. Build Process](#3-build-process)
-  - [3.1. Branch Overview](#31-branch-overview)
-  - [3.2. llvm](#32-llvm)
-    - [3.2.1. Other optional steps:](#321-other-optional-steps)
-  - [3.3. PyTorch](#33-pytorch)
-  - [3.4. IPEX](#34-ipex)
-  - [3.5. Triton](#35-triton)
+  - [3.1. llvm](#31-llvm)
+    - [3.1.1. Other optional steps:](#311-other-optional-steps)
+  - [3.2. PyTorch](#32-pytorch)
+  - [3.3. IPEX](#33-ipex)
+  - [3.4. Triton](#34-triton)
 - [4. Troubleshooting](#4-troubleshooting)
 - [5. Triton Test Process](#5-triton-test-process)
 - [6. Appendix](#6-appendix)
@@ -78,10 +77,9 @@ You could store it in a file like `env.sh`, then call the `source env.sh` to act
 
 
 # 3. Build Process
-## 3.1. Branch Overview
 It is required to build everything from the source.
 
-## 3.2. llvm
+## 3.1. llvm
 
 **Temporary on triton_debug**
 
@@ -114,7 +112,7 @@ export LLVM_SYSPATH={abs_path_to}/llvm/build/
 ```
 
 
-### 3.2.1. Other optional steps:
+### 3.1.1. Other optional steps:
 
 
 In a later process, if you need something like `LLVM_LIBRARY_DIR`, you could export it using something like:
@@ -141,7 +139,7 @@ Export the path:
 export PATH=/home/gta/tongsu/llvm/build/bin:${PATH}
 ```
 
-## 3.3. PyTorch
+## 3.2. PyTorch
 
 Note that PyTorch should be built from the source with all [torch patches](https://github.com/intel/intel-extension-for-pytorch/tree/xpu-master/torch_patches) applied and build with `_GLIBCXX_USE_CXX11_ABI=1` enabled:
 
@@ -186,7 +184,7 @@ cd ..
 python -c "import torch;print(torch.__version__)"
 ```
 
-## 3.4. IPEX
+## 3.3. IPEX
 
 ```Bash
 cd intel-extension-for-pytorch
@@ -209,7 +207,7 @@ cd ..
 python -c "import torch;import intel_extension_for_pytorch as ipex;print(ipex.__version__)"
 ```
 
-## 3.5. Triton
+## 3.4. Triton
 
 ```
 git clone https://github.com/openai/triton triton
