@@ -19,3 +19,12 @@ export LD_PRELOAD=/home/gta/miniconda3/envs/env_name/lib/libtinfow.so
 ```Bash
 conda install -y -c conda-forge libstdcxx-ng
 ```
+
+# Triton
+
+## 1. /usr/bin/ld: cannot find -lz
+This is because your system missing zlib. Install with
+
+```Bash
+sudo apt-get install zlib1g-dev
+```
