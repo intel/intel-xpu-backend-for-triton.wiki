@@ -1,13 +1,13 @@
-This BKC is for the full building process for Triton. It offers a guide to setup and run triton models on xpu platform from scratch.
+This BKC is for the full building process for Triton. It offers a guide to setup and run Triton models on xpu platform from scratch.
 
 - [1. Overview:](#1-overview)
 - [2. Env Setting](#2-env-setting)
   - [2.1. XPU Specific env setting](#21-xpu-specific-env-setting)
 - [3. Build Process](#3-build-process)
-  - [3.1. llvm](#31-llvm)
-    - [3.1.1. Other optional steps:](#311-other-optional-steps)
+  - [3.1. LLVM](#31-llvm)
+    - [3.1.1. Other optional steps](#311-other-optional-steps)
   - [3.2. PyTorch](#32-pytorch)
-  - [3.3. IPEX](#33-ipex)
+  - [3.3. Intel® Extension for PyTorch\*](#33-intel-extension-for-pytorch)
   - [3.4. Triton](#34-triton)
 - [4. Troubleshooting](#4-troubleshooting)
 - [5. Triton Test Process](#5-triton-test-process)
@@ -20,14 +20,14 @@ This BKC is for the full building process for Triton. It offers a guide to setup
 # 1. Overview:
 
 For CUDA Platform:
-- llvm
-- pytorch
-- triton
+- LLVM
+- PyTorch
+- Triton
 
 For XPU Platform:
 In addition to CUDA's requirements, you also need
-- Basekit / driver (See Appendix for more detail)
-- intel-extension-for-pytorch
+- Intel® oneAPI Base Toolkit / driver (See Appendix for more detail)
+- Intel® Extension for PyTorch\*
 
 
 For all the cases, CUDA/XPU Shares the same building repo as well as the building steps. Thus, unless explicitly pointed out, the build process should fit both CUDA/XPU.
@@ -50,7 +50,7 @@ export http_proxy=your_proxy
 ```
 
 ## 2.1. XPU Specific env setting
-You need to specify Intel's GPU toolchain. Normally they are in the oneAPI Basekit. You could refer to the [Installation Guide](https://intel.github.io/intel-extension-for-pytorch/xpu/latest/tutorials/installation.html#installation-guide) for the latest updated version.
+You need to specify Intel's GPU toolchain. Normally they are in the Intel® oneAPI Base Toolkit. You could refer to the [Installation Guide](https://intel.github.io/intel-extension-for-pytorch/xpu/latest/tutorials/installation.html#installation-guide) for the latest updated version.
 
 A sample env setting for oneAPI would be like this:
 
@@ -79,7 +79,7 @@ You could store it in a file like `env.sh`, then call the `source env.sh` to act
 # 3. Build Process
 It is required to build everything from the source.
 
-## 3.1. llvm
+## 3.1. LLVM
 
 **Temporary on triton_debug**
 
@@ -87,7 +87,7 @@ It is required to build everything from the source.
 git clone -b triton_debug https://github.com/chengjunlu/llvm/
 ```
 
-Before build, make sure the related dependencies are installed in your system. See [llvm-requirements](https://llvm.org/docs/GettingStarted.html#requirements) for detail. One thing worth noticing is that zlib is required for triton, thus you should install it first.
+Before build, make sure the related dependencies are installed in your system. See [LLVM-requirements](https://llvm.org/docs/GettingStarted.html#requirements) for detail. One thing worth noticing is that zlib is required for Triton, thus you should install it first.
 
 ```Bash
 sudo apt-get install zlib1g-dev
@@ -101,7 +101,7 @@ cmake ../llvm -G Ninja  -DLLVM_ENABLE_PROJECTS="mlir" -DCMAKE_BUILD_TYPE=Release
 ninja all
 ```
 
-This should build llvm and all its related targets. You could check those files under `build` folder.
+This should build LLVM and all its related targets. You could check those files under `build` folder.
 
 In case there are build errors, please refer to [troubleshooting](#4-troubleshooting) page.
 
@@ -112,7 +112,7 @@ export LLVM_SYSPATH={abs_path_to}/llvm/build/
 ```
 
 
-### 3.1.1. Other optional steps:
+### 3.1.1. Other optional steps
 
 
 In a later process, if you need something like `LLVM_LIBRARY_DIR`, you could export it using something like:
@@ -122,7 +122,7 @@ In a later process, if you need something like `LLVM_LIBRARY_DIR`, you could exp
 export LLVM_LIBRARY_DIR=.../llvm/build/lib
 ```
 
-For some reason, if you wish to use `mlir-opt` or other binaries, it is recommended to install the llvm to another directory, you could take the following steps:
+For some reason, if you wish to use `mlir-opt` or other binaries, it is recommended to install the LLVM to another directory, you could take the following steps:
 
 ```Bash
 # Not required for triton, example only
@@ -135,7 +135,7 @@ cmake -DCMAKE_INSTALL_PREFIX=/home/user/local/llvm-install-folder -P cmake_insta
 Export the path:
 
 ```Bash
-# Not required for triton, example only
+# Not required for Triton, example only
 export PATH=/home/gta/tongsu/llvm/build/bin:${PATH}
 ```
 
@@ -144,7 +144,7 @@ export PATH=/home/gta/tongsu/llvm/build/bin:${PATH}
 Note that PyTorch should be built from the source with all [torch patches](https://github.com/intel/intel-extension-for-pytorch/tree/xpu-master/torch_patches) applied and build with `_GLIBCXX_USE_CXX11_ABI=1` enabled:
 
 
-First clone pytorch with `v2.0.1` tag and intel-extension-for-pytorch repo with `xpu-master` branch:
+First clone PyTorch with `v2.0.1` tag and intel-extension-for-pytorch repo with `xpu-master` branch:
 
 ```Bash
 git clone -b v2.0.1 https://github.com/pytorch/pytorch/
@@ -156,7 +156,7 @@ git clone -b xpu-master https://github.com/intel/intel-extension-for-pytorch
 cd pytorch
 git apply ../intel-extension-for-pytorch/torch_patches/*.patch
 ```
-**Important** Be sure to build pytorch with  `_GLIBCXX_USE_CXX11_ABI=1` enabled:
+**Important** Be sure to build PyTorch with  `_GLIBCXX_USE_CXX11_ABI=1` enabled:
 
 ```Bash
 export _GLIBCXX_USE_CXX11_ABI=1
@@ -170,21 +170,21 @@ conda install cmake ninja mkl mkl-include
 pip install -r requirements.txt
 ```
 
-Then build pytorch. Note that please make sure the oneAPI is not sourced at this step. Just use gcc to build PyTorch instead of icpx (The compiler in oneAPI).
+Then build PyTorch. Note that please make sure the oneAPI is not sourced at this step. Just use gcc to build PyTorch instead of icpx (The compiler in oneAPI).
 
 ```Bash
 export CMAKE_PREFIX_PATH=${CONDA_PREFIX:-"$(dirname $(which conda))/../"}
 python setup.py develop
 ```
 
-Test if pytorch is installed without error:
+Test if PyTorch is installed without error:
 
 ```Bash
 cd ..
 python -c "import torch;print(torch.__version__)"
 ```
 
-## 3.3. IPEX
+## 3.3. Intel® Extension for PyTorch\* 
 
 ```Bash
 cd intel-extension-for-pytorch
@@ -214,10 +214,10 @@ git clone https://github.com/openai/triton triton
 ```
 
 
-Now set the env flags so that triton build uses `llvm` in the environment instead of re-download it.
+Now set the env flags so that Triton build uses `LLVM` in the environment instead of re-download it.
 
 ```Bash
-# Formerly build llvm path
+# Formerly build LLVM path
 export LLVM_SYSPATH={abs_path_to}/llvm/build/
 ```
 
@@ -227,7 +227,7 @@ Install pybind11 if it is missing:
 pip install pybind11
 ```
 
-Build triton
+Build Triton
 
 ```Bash
 $cd triton
