@@ -1,6 +1,6 @@
 Welcome to the intel-xpu-backend-for-triton wiki!
 
-## SetUp Guide:
+## Setup Guide:
 * [Build Triton From Scratch](https://github.com/intel/intel-xpu-backend-for-triton/wiki/Build-Triton-From-Scratch)
 * [Possible Build Bugs](https://github.com/intel/intel-xpu-backend-for-triton/wiki/Possible-Build-Bugs)
 
