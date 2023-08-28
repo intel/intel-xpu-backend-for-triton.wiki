@@ -28,3 +28,12 @@ This is because your system missing zlib. Install with
 ```Bash
 sudo apt-get install zlib1g-dev
 ```
+
+## 2.  cannot find -lTerminfo::terminfo: No such file or directory
+ LLVM libraries (libLLVMSupport.a in particular) unfortunately depends on terminfo (libtinfo.so). Usually, libtinfo is packaged in `ncurses-dev` or `libtinfo-dev`.
+
+```Bash
+sudo apt install ncurses-dev  
+```
+Refer to https://github.com/openai/triton/issues/171
+
