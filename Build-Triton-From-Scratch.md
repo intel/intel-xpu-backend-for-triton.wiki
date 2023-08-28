@@ -97,12 +97,6 @@ The difference between these two PyTorch is that the Intel version has some priv
 git clone https://github.com/openai/triton triton
 ```
 
-Now set the env flags so that Triton build uses `LLVM` in the environment instead of re-download it.
-
-```Bash
-# Formerly build LLVM path
-export LLVM_SYSPATH={abs_path_to}/llvm/build/
-```
 
 Install pybind11 if it is missing:
 
