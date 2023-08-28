@@ -163,10 +163,10 @@ This should build LLVM and all its related targets. You could check those files 
 
 In case there are build errors, please refer to the [troubleshooting](#4-troubleshooting) page.
 
-Triton build will use the `LLVM_SYSPATH` for specific LLVM dir. If you choose your own LLVM, you should do the following:
+Triton build will use the `TRITON_INTEL_LLVM_DIR` for specific LLVM dir. If you choose your own LLVM, you should do the following:
 
 ```Bash
-export LLVM_SYSPATH={abs_path_to}/llvm/build/
+export TRITON_INTEL_LLVM_DIR={abs_path_to}/llvm/build/
 ```
 
 
