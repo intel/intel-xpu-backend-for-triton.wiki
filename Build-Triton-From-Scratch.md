@@ -110,13 +110,14 @@ Build Triton
 cd triton
 git submodule sync
 git submodule update --init --recursive --jobs 0
-# check triton commit to verified working commit
-git checkout `cat third_party/intel_xpu_backend/triton_hash.txt`
 # check to latest third_party backend if needed
 cd third_party/intel_xpu_backend
 git checkout main && git pull
-# cd back to python folder
-cd ../../python
+# check triton commit to verified working commit
+cd ../..
+git checkout `cat third_party/intel_xpu_backend/triton_hash.txt`
+# cd to python folder
+cd python
 TRITON_CODEGEN_INTEL_XPU_BACKEND=1 python setup.py develop
 ```
 
