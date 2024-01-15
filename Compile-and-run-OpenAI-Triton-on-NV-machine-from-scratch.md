@@ -50,6 +50,7 @@ Run: ```conda install -c conda-forge libstdcxx-ng```, source: https://stackoverf
 Current result of test:
 ```408 failed, 6405 passed, 2887 skipped, 86 warnings in 1397.08s (0:23:17) ```
 
-Full test output can be found in triton-test-output.txt
+Full test output can be found in [triton-test-output.txt](https://github.com/intel/intel-xpu-backend-for-triton/files/13942330/triton-test-output.txt)
 
 Reference: https://github.com/openai/triton
+
