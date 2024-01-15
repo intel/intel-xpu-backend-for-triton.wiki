@@ -24,7 +24,10 @@ Check https://github.com/openai/triton/blob/main/cmake/llvm-hash.txt to see the 
 
 11. ```export LLVM_BUILD_DIR=$HOME/llvm-project/build```
 12. ```cd <triton install>```
-13. ```LLVM_INCLUDE_DIRS=$LLVM_BUILD_DIR/include TRITON_BUILD_WITH_CLANG_LLD=true TRITON_BUILD_WITH_CCACHE=true LLVM_LIBRARY_DIR=$LLVM_BUILD_DIR/lib LLVM_SYSPATH=$LLVM_BUILD_DIR pip install -e python```
+13. ```LLVM_INCLUDE_DIRS=$LLVM_BUILD_DIR/include LLVM_LIBRARY_DIR=$LLVM_BUILD_DIR/lib LLVM_SYSPATH=$LLVM_BUILD_DIR pip install -e python```
+
+Set ```TRITON_BUILD_WITH_CLANG_LLD=true``` as an environment variable to use clang and lld. lld in particular results in faster builds.
+Set ```TRITON_BUILD_WITH_CCACHE=true``` to build with ccache.
 
 ## Running Tests
 
