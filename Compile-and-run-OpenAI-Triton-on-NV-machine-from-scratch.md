@@ -8,6 +8,8 @@ If python is not installed you will have to complete the rest of the steps in a 
 
 4. ```pip install -e python```
 
+## Building custom LLVM
+
 Back out of the triton repository to clone and build a custom llvm
 
 5. ```git clone https://github.com/llvm/llvm-project.git```
