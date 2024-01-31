@@ -138,7 +138,76 @@ pip install -e .
 Simply run the model using the following sh file. Note that there are some tricks for debugging. It is recommended to refer to [Debugging Tips](#debugging-tips).
 
 
-Copy the shell script [intel_xpu_backend/.github/scripts/inductor_xpu_test.sh](../../.github/scripts/inductor_xpu_test.sh) to the PyTorch source folder, then execute the command:
+Put the following script under the PyTorch source folder, then execute the command:
+
+```Bash
+#! /bin/bash
+# This script work for xpu / cuda device inductor tests
+# bash inductor_xpu_test.sh huggingface amp_bf16 training performance  xpu 2 static 1 0 MBartForConditionalGeneration
+
+SUITE=${1:-huggingface}     # huggingface / torchbench / timm_models
+DT=${2:-float32}            # float32 / float16 / amp_bf16 / amp_fp16
+MODE=${3:-inference}        # inference / training
+SCENARIO=${4:-accuracy}     # accuracy / performance
+DEVICE=${5:-xpu}            # xpu / cuda
+CARD=${6:-0}                # 0 / 1 / 2 / 3 ...
+SHAPE=${7:-static}          # static / dynamic
+NUM_SHARDS=${8}             # num test shards
+SHARD_ID=${9}               # shard id
+MODEL_ONLY=${10}            # GoogleFnet / T5Small
+
+WORKSPACE=`pwd`
+LOG_DIR=$WORKSPACE/inductor_log/${SUITE}/${DT}
+mkdir -p ${LOG_DIR}
+LOG_NAME=inductor_${SUITE}_${DT}_${MODE}_${DEVICE}_${SCENARIO}
+
+export TORCHINDUCTOR_CACHE_DIR=${LOG_DIR}
+export TORCH_COMPILE_DEBUG_DIR=${LOG_DIR}/${MODEL_ONLY}
+# Uncomment for the full debug log
+# export TORCH_COMPILE_DEBUG=1
+
+Model_only_extra=""
+if [[ -n "$MODEL_ONLY" ]]; then
+    echo "Testing model ${MODEL_ONLY}"
+    Model_only_extra="--only ${MODEL_ONLY}"
+fi
+
+Cur_Ver=`pip list | grep "^torch " | awk '{print $2}' | cut -d"+" -f 1`
+if [ $(printf "${Cur_Ver}\n2.0.2"|sort|head -1) = "${Cur_Ver}" ]; then
+    Mode_extra="";
+else
+    # For PT 2.1
+    Mode_extra="--inference --freezing ";
+fi
+
+if [[ $MODE == "training" ]]; then
+    echo "Testing with training mode."
+    Mode_extra="--training "
+fi
+
+Shape_extra=""
+if [[ $SHAPE == "dynamic" ]]; then
+    echo "Testing with dynamic shapes."
+    Shape_extra="--dynamic-shapes --dynamic-batch-only "
+fi
+
+partition_flags=""
+if [[ -n "$NUM_SHARDS" && -n "$SHARD_ID" ]]; then
+  partition_flags="--total-partitions $NUM_SHARDS --partition-id $SHARD_ID "
+fi
+
+ulimit -n 1048576
+if [[ $DT == "amp_bf16" ]]; then
+    ZE_AFFINITY_MASK=${CARD} python benchmarks/dynamo/${SUITE}.py --${SCENARIO} --amp -d${DEVICE} -n10 --no-skip --dashboard ${Mode_extra} ${Shape_extra} ${partition_flags} ${Model_only_extra} --backend=inductor --timeout=4800 --export-profiler-trace --output=${LOG_DIR}/${LOG_NAME}.csv 2>&1 | tee ${LOG_DIR}/${LOG_NAME}.log
+
+elif [[ $DT == "amp_fp16" ]]; then
+    export INDUCTOR_AMP_DT=float16
+    ZE_AFFINITY_MASK=${CARD} python benchmarks/dynamo/${SUITE}.py --${SCENARIO} --amp -d${DEVICE} -n10 --no-skip --dashboard ${Mode_extra} ${Shape_extra} ${partition_flags} ${Model_only_extra}  --backend=inductor --timeout=4800 --output=${LOG_DIR}/${LOG_NAME}.csv 2>&1 | tee ${LOG_DIR}/${LOG_NAME}.log
+else
+    ZE_AFFINITY_MASK=${CARD} python benchmarks/dynamo/${SUITE}.py --${SCENARIO} --${DT} -d${DEVICE} -n10 --no-skip --dashboard ${Mode_extra} ${Shape_extra} ${partition_flags} ${Model_only_extra}  --backend=inductor --timeout=4800 --output=${LOG_DIR}/${LOG_NAME}.csv 2>&1 | tee ${LOG_DIR}/${LOG_NAME}.log
+fi
+```
+
 
 ```Bash
 # Run all models
@@ -148,15 +217,11 @@ bash xpu_run_batch.sh huggingface amp_bf16 training performance  xpu 0
 bash xpu_run_batch.sh huggingface amp_bf16 training performance  xpu 0 static 1 0 T5Small
 ```
 
-For the real example, refer to our CI command at [triton_xpu_backend_e2e_nightly.yml](https://github.com/intel/intel-xpu-backend-for-triton/blob/da1bc1fb7a39cb3c3332a92fba47c2fc1df25396/.github/workflows/triton_xpu_backend_e2e_nightly.yml#L230-L233).
-
-
 Environment variables for debugging include:
 - `TORCHINDUCTOR_CACHE_DIR={some_DIR}`: Specifies the cache directory. Useful for debugging.
 - `TORCH_COMPILE_DEBUG=1`: Enables debug information printing.
-- `TRITON_XPU_PROFILE=ON`: Displays XPU Triton kernels for debugging.
 
-By default, the cache dir is under `/tmp/torchinductor_{user}/`, It's advisable to change this when debugging, as demonstrated below:
+By default, the cache dir is under `/tmp/torchinductor_{user}/`, It's advisable to change this when debugging, as demonstrated in the shell script above. You could also manually set as following:
 
 ```Bash
 LOG_DIR=${WORKSPACE}/inductor_log/${SUITE}/${MODEL}/${DT}
@@ -182,7 +247,7 @@ Additional configuration settings are available in Python code, specifically in 
 
 ## Debugging Tips
 
-It is recommended to set the following environment variables for debugging:
+It is recommended to set the following environment variables for debugging, they are set in the above script.
 
 - `TORCHINDUCTOR_CACHE_DIR={some-dir}`: Designates the torchinductor cache location.
 - `TRITON_CACHE_DIR={some-dir}`: Specifies the Triton cache directory, usually within the  `TORCHINDUCTOR_CACHE_DIR/triton` folder.
@@ -213,6 +278,9 @@ For now, we need to go into the output log to find where the reproduced code is.
 ```Bash
 torch._inductor.debug: [WARNING] GoogleFnet__3_inference_3 debug trace: /tmp/torchinductor_username/rc/dlkmcaknezrsmfxw5emr4pdy5qtny47pozz5wihpvwhsi7x3elg.debug
 ```
+
+Or you could set the folder with the `TORCH_COMPILE_DEBUG_DIR`.
+
 In this folder, you could find the file structure like below:
 
 ```
