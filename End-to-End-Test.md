@@ -117,6 +117,12 @@ Ensure all dependencies are correctly installed:
 ```Bash
 python -c "import torchvision,torchtext,torchaudio;print(torchvision.__version__, torchtext.__version__, torchaudio.__version__)"
 ```
+**Temporary Personal Repo**
+As the TorchBench repo has many device dependent code, we are on an upstreaming status for making the code device agnostic. For now, please use the temporary private repo:
+
+```
+https://github.com/weishi-deng/benchmark
+```
 
 Then install TorchBenchmark as a library:
 
@@ -125,7 +131,11 @@ conda install git-lfs pyyaml pandas scipy psutil
 pip install pyre_extensions
 pip install torchrec
 
-git clone --recursive https://github.com/pytorch/benchmark.git
+# Use the temporary repo
+git clone --recursive https://github.com/weishi-deng/benchmark
+
+## DO NOT USE THIS FOR NOW
+# git clone --recursive https://github.com/pytorch/benchmark.git
 
 cd benchmark
 # Optionally `git checkout {pinned_commit}`
