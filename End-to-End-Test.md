@@ -37,9 +37,16 @@ The scripts on [Torchdynamo Benchmarks](https://github.com/pytorch/pytorch/tree/
 Normally, the pinned commit may be lack of main stream for a long time. You could also try using the latest version, but please be aware that there may have problems like "Failed to Load Model xxx". If you encountered this, please consider checking your package aligning the pinned commit.
 
 Please get the [transformer_pinned_commit](https://github.com/pytorch/pytorch/blob/main/.ci/docker/ci_commit_pins/huggingface.txt)
- and [timm_pinned_commit](https://github.com/pytorch/pytorch/blob/main/.ci/docker/ci_commit_pins/timm.txt) aligning with your pytorch version. Then install the package, use:
+ and [timm_pinned_commit](https://github.com/pytorch/pytorch/blob/main/.ci/docker/ci_commit_pins/timm.txt) aligning with your pytorch version. Then install the package, use the following, you could find the corresponding command at [pytorch/.ci/docker/common/install_inductor_benchmark_deps.sh](https://github.com/pytorch/pytorch/blob/main/.ci/docker/common/install_inductor_benchmark_deps.sh).
 
 ```Bash
+# ====== For the PyTorch 2.1 code with only version number =====
+# Transformer
+pip install transformers==4.27.4
+# TIMM
+pip install "git+https://github.com/rwightman/pytorch-image-models@${commit}"
+
+# ====== For the PyTorch > 2.1 with specific commit =====
 # Transformer for HuggingFace
 pip install "git+https://github.com/huggingface/transformers@${commit}"
 # TIMM Models
