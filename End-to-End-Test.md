@@ -41,9 +41,9 @@ Please get the [transformer_pinned_commit](https://github.com/pytorch/pytorch/bl
 
 ```Bash
 # Transformer for HuggingFace
-pip_install "git+https://github.com/huggingface/transformers@${commit}"
+pip install "git+https://github.com/huggingface/transformers@${commit}"
 # TIMM Models
-pip_install "git+https://github.com/huggingface/pytorch-image-models@${commit}"
+pip install "git+https://github.com/huggingface/pytorch-image-models@${commit}"
 ```
 
 There are instances where the script may uninstall the XPU version of PyTorch and install the CUDA version instead. Therefore, verifying the PyTorch version before running is crucial.
