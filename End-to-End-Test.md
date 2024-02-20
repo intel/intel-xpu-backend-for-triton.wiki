@@ -80,7 +80,7 @@ If you wish to use the pinned commit, please refer every package commit in [ci_c
 git clone --recursive https://github.com/pytorch/vision.git
 cd vision
 # Optionally `git checkout {pinned_commit}`
-# git checkout `cat {torch_src_folder}/.github/ci_commit_pins/vision.txt`
+git checkout `cat {torch_src_folder}/.github/ci_commit_pins/vision.txt`
 conda install libpng jpeg
 conda install -c conda-forge ffmpeg
 python setup.py install
@@ -91,7 +91,7 @@ python setup.py install
 git clone --recursive https://github.com/pytorch/text
 cd text
 # Optionally `git checkout {pinned_commit}`
-# git checkout `cat {torch_src_folder}/.github/ci_commit_pins/text.txt`
+git checkout `cat {torch_src_folder}/.github/ci_commit_pins/text.txt`
 python setup.py clean install
 ```
 
@@ -107,7 +107,7 @@ error: torch 2.1.0a0+gitdd9913f is installed but torch==2.1.0 is required by {'t
 git clone --recursive https://github.com/pytorch/audio.git
 cd audio
 # Optionally `git checkout {pinned_commit}`
-# git checkout `cat {torch_src_folder}/.github/ci_commit_pins/audio.txt`
+git checkout `cat {torch_src_folder}/.github/ci_commit_pins/audio.txt`
 python setup.py install
 ```
 
