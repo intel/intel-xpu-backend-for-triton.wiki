@@ -42,15 +42,15 @@ Please get the [transformer_pinned_commit](https://github.com/pytorch/pytorch/bl
 ```Bash
 # ====== For the PyTorch 2.1 code with only version number =====
 # Transformer
-pip install transformers==4.27.4
+pip install transformers==4.27.4 --no-deps
 # TIMM
-pip install "git+https://github.com/rwightman/pytorch-image-models@${commit}"
+pip install "git+https://github.com/rwightman/pytorch-image-models@${commit}" --no-deps
 
 # ====== For the PyTorch > 2.1 with specific commit =====
 # Transformer for HuggingFace
-pip install "git+https://github.com/huggingface/transformers@${commit}"
+pip install "git+https://github.com/huggingface/transformers@${commit}" --no-deps
 # TIMM Models
-pip install "git+https://github.com/huggingface/pytorch-image-models@${commit}"
+pip install "git+https://github.com/huggingface/pytorch-image-models@${commit}" --no-deps
 ```
 
 There are instances where the script may uninstall the XPU version of PyTorch and install the CUDA version instead. Therefore, verifying the PyTorch version before running is crucial.
