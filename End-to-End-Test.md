@@ -97,6 +97,7 @@ python setup.py install
 ```Bash
 git clone --recursive https://github.com/pytorch/text
 cd text
+git submodule sync && git submodule update --init --recursive
 # Optionally `git checkout {pinned_commit}`
 git checkout `cat {torch_src_folder}/.github/ci_commit_pins/text.txt`
 python setup.py clean install
@@ -152,7 +153,7 @@ pip install -e .
 ```
 
 # Run the Model
-Simply run the model using the following sh file. Note that there are some tricks for debugging. It is recommended to refer to [Debugging Tips](#debugging-tips).
+Simply run the model using the following sh file. Note that there are some tricks for debugging. It is recommended to refer to [Debugging Tips](#debugging-tips). Before you run the model, please also make sure the `intel-xpu-backend-for-triton` is installed.
 
 
 Put the following script under the PyTorch source folder, then execute the command:
