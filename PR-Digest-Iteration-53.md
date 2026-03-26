@@ -1,10 +1,10 @@
 # PR Summary
 
-**Period**: 2026-03-15 to 2026-03-28 (Iteration 53) | **Total PRs**: 84 (51 from Xe2/Xe3/Xe3P, 33 from Xe4) | **Lines changed**: +43,334 / -24,265
+**Period**: 2026-03-15 to 2026-03-28 (Iteration 53) | **Total PRs**: 78 (46 from Xe2/Xe3/Xe3P, 32 from Xe4) | **Lines changed**: +43,334 / -24,265
 
 ---
 
-## Triton XPU BE (Xe2/Xe3/Xe3P) (51 PRs, +13,199 / -9,038)
+## Triton XPU BE (Xe2/Xe3/Xe3P) (46 PRs, +13,199 / -9,038)
 
 > The team completed a major phase of migrating from legacy block pointers to the new tensor descriptor API, landing the TensorDescToBlockPointer pass and integrating tensor descriptors into prefetch, pipelining, transpose fusion, and layout removal passes. Support was extended to rank > 2 tensors across the block IO stack, unlocking batched matrix operations. The Intel AxisInfo analysis was consolidated with upstream, eliminating an entire forked file. Three upstream synchronizations were completed with a 97.9% test pass rate.
 
@@ -22,7 +22,6 @@ The dominant effort this period: migrating from legacy block pointers to tensor 
 - [#6473 Remove descriptor-store layout conversion parity with block pointer store](https://github.com/intel/intel-xpu-backend-for-triton/pull/6473) — Enables RemoveLayoutConversions to propagate layouts through and rewrite descriptor stores, eliminating unnecessary conversions. (+82/-15, @whitneywhtsang)
 - [#6464 Enhance TensorDescToBlockPointer for MakeTensorDesc loop values](https://github.com/intel/intel-xpu-backend-for-triton/pull/6464) — Fixes a crash when loop-carried descriptor paths cause later make_tensor_descriptor results to be retagged during type propagation. (+105/-44, @whitneywhtsang)
 - [#6463 Relax FuseTransWithDescriptorLoad to support arbitrary single-use chains](https://github.com/intel/intel-xpu-backend-for-triton/pull/6463) — Extends transpose fusion to walk through any single-use op chain (e.g. fp_to_fp) between trans and the consuming dot. (+74/-60, @whitneywhtsang)
-- [#6457 Insert descriptor_prefetch at descriptor_load before sink](https://github.com/intel/intel-xpu-backend-for-triton/pull/6457) — Fixes [#5687](https://github.com/intel/intel-xpu-backend-for-triton/issues/5687) by inserting prefetch ops at the right point in the pipeline. (+4/-5, @anthonycanino)
 - [#6432 Migrate remaining files from old block pointer API to new TD API](https://github.com/intel/intel-xpu-backend-for-triton/pull/6432) — Completes the block pointer to tensor descriptor migration across all remaining usage sites. Closes [#5667](https://github.com/intel/intel-xpu-backend-for-triton/issues/5667). (+36/-0, @Egor-Krivov)
 - [#6430 Refactor DescriptorLoadOp to use explicit permuteDescDim flag](https://github.com/intel/intel-xpu-backend-for-triton/pull/6430) — Replaces the memoryRowMajor-based index reversal with explicit descriptor shape/stride swaps. (+188/-19, @app/copilot-swe-agent)
 - [#6423 Support rank > 2 tensors in matmul loop pipelining](https://github.com/intel/intel-xpu-backend-for-triton/pull/6423) — Extends prefetch eligibility in the matmul loop pipeliner to cover rank > 2 tensor loads including descriptor loads. (+55/-23, @etiotto)
@@ -57,15 +56,12 @@ Bug fixes, analysis improvements, and code quality refactors across the compiler
 - [#6371 Replace Intel AxisInfo fork with upstream addVisitors callback](https://github.com/intel/intel-xpu-backend-for-triton/pull/6371) — Eliminates the full forked copy of AxisInfo.cpp by using upstream's extensible visitor mechanism. (+531/-1606, @mieshkiwrk)
 - [#6369 Raise IntelGPUError in make_zebin instead of RuntimeError](https://github.com/intel/intel-xpu-backend-for-triton/pull/6369) — Uses domain-specific exception type for better error classification. (+72/-9, @anmyachev)
 - [#6481 Backward for SYCL-TLA provider in FlashAttn](https://github.com/intel/intel-xpu-backend-for-triton/pull/6481) — Adds FlashAttention backward pass support for the SYCL-TLA provider. (+13/-45, @mieshkiwrk)
-- [#6405 Update Triton version to 3.7.1 (cherry pick)](https://github.com/intel/intel-xpu-backend-for-triton/pull/6405) — Cherry-picks version bump to align with release. (+4/-4, @anmyachev)
-- [#6403 Update Triton version to 3.7.1](https://github.com/intel/intel-xpu-backend-for-triton/pull/6403) — Bumps Triton version identifier. (+4/-4, @anmyachev)
 - [#6363 Revert use of event-less SYCL APIs](https://github.com/intel/intel-xpu-backend-for-triton/pull/6363) — Reverts event-less SYCL API change that caused issues. (+6/-33, @whitneywhtsang)
 
 ### Upstream Alignment
 
 _3 upstream merges from OpenAI Triton (commits `11ee114`, `a590e14`, `443f4fe`) — pass rate 97.9%._
 
-- [#6239 Bump actions/download-artifact from 7 to 8](https://github.com/intel/intel-xpu-backend-for-triton/pull/6239) — Dependabot CI dependency update. (+4/-4, @app/dependabot)
 
 ### Test, CI & Tooling
 
@@ -77,7 +73,6 @@ Benchmark infrastructure, CI scheduling, skip list management, and documentation
 - [#6422 Change third party benchmarks schedule](https://github.com/intel/intel-xpu-backend-for-triton/pull/6422) — Adjusts CI scheduling to run third-party and vLLM benchmarks at different times. (+4/-8, @whitneywhtsang)
 - [#6420 Add grid order section to performance tutorial](https://github.com/intel/intel-xpu-backend-for-triton/pull/6420) — Documents grid ordering best practices. Closes [#5699](https://github.com/intel/intel-xpu-backend-for-triton/issues/5699). (+36/-0, @Egor-Krivov)
 - [#6417 Update vLLM pin to latest](https://github.com/intel/intel-xpu-backend-for-triton/pull/6417) — Updates vLLM dependency, removing transitory functions and reducing patch size. Closes [#6318](https://github.com/intel/intel-xpu-backend-for-triton/issues/6318). (+129/-455, @Egor-Krivov)
-- [#6413 Add more shapes for FlexAttn](https://github.com/intel/intel-xpu-backend-for-triton/pull/6413) — Expands FlexAttention benchmark coverage with additional shape configurations. (+4/-4, @whitneywhtsang)
 - [#6406 Include peak memory usage in vLLM unified-attention benchmark](https://github.com/intel/intel-xpu-backend-for-triton/pull/6406) — Adds peak memory tracking to the is_enough_memory() reference function. (+33/-6, @quinnlp)
 - [#6397 Speed up test_matmul.py](https://github.com/intel/intel-xpu-backend-for-triton/pull/6397) — Reduces workload size and tunes launch parameters for faster CRI unit tests. (+12/-3, @chengjunlu)
 - [#6372 Remove verified-passing tests from xe2 debug skiplist](https://github.com/intel/intel-xpu-backend-for-triton/pull/6372) — Removes five tests confirmed to pass from the Xe2 debug skip list. (+0/-6, @app/copilot-swe-agent)
