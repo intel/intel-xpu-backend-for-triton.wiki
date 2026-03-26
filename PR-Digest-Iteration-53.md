@@ -1,10 +1,10 @@
 # PR Summary
 
-**Period**: 2026-03-15 to 2026-03-28 (Iteration 53) | **Total PRs**: 78 (46 from Xe2/Xe3/Xe3P, 32 from Xe4) | **Lines changed**: +43,334 / -24,265
+**Period**: 2026-03-15 to 2026-03-28 (Iteration 53) | **Total PRs**: 73 (43 from Xe2/Xe3/Xe3P, 30 from Xe4) | **Lines changed**: +43,334 / -24,265
 
 ---
 
-## Triton XPU BE (Xe2/Xe3/Xe3P) (46 PRs, +13,199 / -9,038)
+## Triton XPU BE (Xe2/Xe3/Xe3P) (43 PRs, +13,199 / -9,038)
 
 > The team completed a major phase of migrating from legacy block pointers to the new tensor descriptor API, landing the TensorDescToBlockPointer pass and integrating tensor descriptors into prefetch, pipelining, transpose fusion, and layout removal passes. Support was extended to rank > 2 tensors across the block IO stack, unlocking batched matrix operations. The Intel AxisInfo analysis was consolidated with upstream, eliminating an entire forked file. Three upstream synchronizations were completed with a 97.9% test pass rate.
 
@@ -50,7 +50,6 @@ Bug fixes, analysis improvements, and code quality refactors across the compiler
 - [#6435 Replace recursive isOpSingleUse with iterative nonSliceOnlyValues analysis](https://github.com/intel/intel-xpu-backend-for-triton/pull/6435) — Ports upstream's iterative two-phase external-use analysis into backward rematerialization. (+112/-111, @etiotto)
 - [#6433 Fix transpose load using wrong base width and height](https://github.com/intel/intel-xpu-backend-for-triton/pull/6433) — Uses isTransposeRequired instead of memoryRowMajor for shape dimension selection, fixing wrong results. (+98/-3, @app/copilot-swe-agent)
 - [#6412 Revert refactor of MaterializeBlockPointer.cpp](https://github.com/intel/intel-xpu-backend-for-triton/pull/6412) — Reverts refactoring that introduced a regression. Fixes [#6411](https://github.com/intel/intel-xpu-backend-for-triton/issues/6411). (+278/-121, @whitneywhtsang)
-- [#6409 Remove dead functions in LoadStoreOpToLLVM](https://github.com/intel/intel-xpu-backend-for-triton/pull/6409) — Cleans up unused functions from the lowering code. (+0/-27, @whitneywhtsang)
 - [#6384 Refactor MaterializeBlockPointer.cpp](https://github.com/intel/intel-xpu-backend-for-triton/pull/6384) — Consolidates duplicated code in the block pointer materialization pass. (+121/-278, @chengjunlu)
 - [#6380 Add iterative backward rematerialization](https://github.com/intel/intel-xpu-backend-for-triton/pull/6380) — Wraps backward rematerialization in a do-while loop to capture cascading layout conversion opportunities across loop-carried values. (+75/-49, @etiotto)
 - [#6371 Replace Intel AxisInfo fork with upstream addVisitors callback](https://github.com/intel/intel-xpu-backend-for-triton/pull/6371) — Eliminates the full forked copy of AxisInfo.cpp by using upstream's extensible visitor mechanism. (+531/-1606, @mieshkiwrk)
@@ -75,5 +74,4 @@ Benchmark infrastructure, CI scheduling, skip list management, and documentation
 - [#6417 Update vLLM pin to latest](https://github.com/intel/intel-xpu-backend-for-triton/pull/6417) — Updates vLLM dependency, removing transitory functions and reducing patch size. Closes [#6318](https://github.com/intel/intel-xpu-backend-for-triton/issues/6318). (+129/-455, @Egor-Krivov)
 - [#6406 Include peak memory usage in vLLM unified-attention benchmark](https://github.com/intel/intel-xpu-backend-for-triton/pull/6406) — Adds peak memory tracking to the is_enough_memory() reference function. (+33/-6, @quinnlp)
 - [#6397 Speed up test_matmul.py](https://github.com/intel/intel-xpu-backend-for-triton/pull/6397) — Reduces workload size and tunes launch parameters for faster CRI unit tests. (+12/-3, @chengjunlu)
-- [#6372 Remove verified-passing tests from xe2 debug skiplist](https://github.com/intel/intel-xpu-backend-for-triton/pull/6372) — Removes five tests confirmed to pass from the Xe2 debug skip list. (+0/-6, @app/copilot-swe-agent)
 - [#6347 Add compilation time tracking to CI](https://github.com/intel/intel-xpu-backend-for-triton/pull/6347) — Enables compilation report generation with kernel statistics and compilation times. (+268/-20, @Egor-Krivov)
