@@ -1,10 +1,10 @@
 # PR Summary
 
-**Period**: 2026-03-15 to 2026-03-28 (Iteration 53) | **Total PRs**: 73 (43 from Xe2/Xe3/Xe3P, 30 from Xe4) | **Lines changed**: +43,334 / -24,265
+**Period**: 2026-03-15 to 2026-03-28 (Iteration 53) | **Total PRs**: 72 (42 from Xe2/Xe3/Xe3P, 30 from Xe4) | **Lines changed**: +43,334 / -24,265
 
 ---
 
-## Triton XPU BE (Xe2/Xe3/Xe3P) (43 PRs, +13,199 / -9,038)
+## Triton XPU BE (Xe2/Xe3/Xe3P) (42 PRs, +13,199 / -9,038)
 
 > The team completed a major phase of migrating from legacy block pointers to the new tensor descriptor API, landing the TensorDescToBlockPointer pass and integrating tensor descriptors into prefetch, pipelining, transpose fusion, and layout removal passes. Support was extended to rank > 2 tensors across the block IO stack, unlocking batched matrix operations. The Intel AxisInfo analysis was consolidated with upstream, eliminating an entire forked file. Three upstream synchronizations were completed with a 97.9% test pass rate.
 
@@ -69,7 +69,6 @@ Benchmark infrastructure, CI scheduling, skip list management, and documentation
 - [#6443 Enhance compare mode (v0.5.0)](https://github.com/intel/intel-xpu-backend-for-triton/pull/6443) — Adds time column, sort-by notation, compare-scope filtering, pretty flag, and name minification to the triton_utils comparison tool. (+578/-12, @vlad-penkin)
 - [#6440 Add backward autotune configs for FlexAttn](https://github.com/intel/intel-xpu-backend-for-triton/pull/6440) — Adds autotuning configurations for FlexAttention backward pass. (+12/-7, @whitneywhtsang)
 - [#6438 Revert compilation time tracking in CI](https://github.com/intel/intel-xpu-backend-for-triton/pull/6438) — Reverts compilation tracking due to BMG Triton Benchmarks CI failures. (+20/-268, @whitneywhtsang)
-- [#6422 Change third party benchmarks schedule](https://github.com/intel/intel-xpu-backend-for-triton/pull/6422) — Adjusts CI scheduling to run third-party and vLLM benchmarks at different times. (+4/-8, @whitneywhtsang)
 - [#6420 Add grid order section to performance tutorial](https://github.com/intel/intel-xpu-backend-for-triton/pull/6420) — Documents grid ordering best practices. Closes [#5699](https://github.com/intel/intel-xpu-backend-for-triton/issues/5699). (+36/-0, @Egor-Krivov)
 - [#6417 Update vLLM pin to latest](https://github.com/intel/intel-xpu-backend-for-triton/pull/6417) — Updates vLLM dependency, removing transitory functions and reducing patch size. Closes [#6318](https://github.com/intel/intel-xpu-backend-for-triton/issues/6318). (+129/-455, @Egor-Krivov)
 - [#6406 Include peak memory usage in vLLM unified-attention benchmark](https://github.com/intel/intel-xpu-backend-for-triton/pull/6406) — Adds peak memory tracking to the is_enough_memory() reference function. (+33/-6, @quinnlp)
