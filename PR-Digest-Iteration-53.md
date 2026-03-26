@@ -1,10 +1,10 @@
 # PR Summary
 
-**Period**: 2026-03-16 to 2026-03-26 | **Total PRs**: 105 (63 from Xe2/Xe3/Xe3P, 42 from Xe4) | **Lines changed**: +43,399 / -24,310
+**Period**: 2026-03-15 to 2026-03-28 (Iteration 53) | **Total PRs**: 106 (64 from Xe2/Xe3/Xe3P, 42 from Xe4) | **Lines changed**: +43,372 / -24,287
 
 ---
 
-## Triton XPU BE (Xe2/Xe3/Xe3P) (63 PRs, +13,245 / -9,075)
+## Triton XPU BE (Xe2/Xe3/Xe3P) (64 PRs, +13,218 / -9,052)
 
 > The team completed a major phase of migrating from legacy block pointers to the new tensor descriptor API, landing the TensorDescToBlockPointer pass and integrating tensor descriptors into prefetch, pipelining, transpose fusion, and layout removal passes. Support was extended to rank > 2 tensors across the block IO stack, unlocking batched matrix operations. The Intel AxisInfo analysis was consolidated with upstream, eliminating an entire forked file. Three upstream synchronizations were completed with a 97.9% test pass rate.
 
@@ -67,6 +67,7 @@ Bug fixes, analysis improvements, and code quality refactors across the compiler
 - [#6230 Fix test_partitioned_shared_layout for swizzled variant](https://github.com/intel/intel-xpu-backend-for-triton/pull/6230) — Adds Intel conversion lit tests verifying partitioned shared encoding with swizzled inner layout. (+2/-3, @app/copilot-swe-agent)
 - [#6405 Update Triton version to 3.7.1 (cherry pick)](https://github.com/intel/intel-xpu-backend-for-triton/pull/6405) — Cherry-picks version bump to align with release. (+4/-4, @anmyachev)
 - [#6403 Update Triton version to 3.7.1](https://github.com/intel/intel-xpu-backend-for-triton/pull/6403) — Bumps Triton version identifier. (+4/-4, @anmyachev)
+- [#6363 Revert use of event-less SYCL APIs](https://github.com/intel/intel-xpu-backend-for-triton/pull/6363) — Reverts event-less SYCL API change that caused issues. (+6/-33, @whitneywhtsang)
 
 ### Upstream Alignment
 
