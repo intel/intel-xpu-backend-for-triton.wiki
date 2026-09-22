@@ -1,10 +1,10 @@
 # PR Summary
 
-**Period**: 2026-08-30 to 2026-09-12 (Iteration 65) | **Total PRs**: 51 (Xe2/Xe3/Xe3P) | **Lines changed**: +15,937 / -6,380
+**Period**: 2026-08-30 to 2026-09-12 (Iteration 65) | **Total PRs**: 53 (Xe2/Xe3/Xe3P) | **Lines changed**: +15,937 / -6,380
 
 ---
 
-## Triton XPU BE (Xe2/Xe3/Xe3P) (51 PRs, +15,937 / -6,380)
+## Triton XPU BE (Xe2/Xe3/Xe3P) (53 PRs, +15,937 / -6,380)
 
 > The team unlocked the efficient hardware memory path for several tensor-descriptor shapes that previously fell back to slow element-by-element access, including one case running up to ten times slower than it should and an attention decode kernel that regained roughly a quarter of its runtime. A group of correctness fixes closed off situations where the compiler could silently produce wrong results, and a new memory-error test harness found and fixed real leaks and out-of-bounds accesses in the backend. The backend also moved off vendor-specific intrinsics onto standard portable extensions in several code paths, and shed a large block of dead machinery left over from a retired compilation strategy. Three upstream synchronizations were completed with a test pass rate of 99.24 to 99.36 percent.
 
@@ -73,6 +73,8 @@ Periodic synchronization with OpenAI Triton, plus non-functional cleanups that s
 Runtime overhead and crash fixes, corrected spill reporting, and CI/benchmark infrastructure work including sharded test execution, signed wheel builds, and broader downstream framework coverage.
 
 - [#7886 Enable `test_fused_moe.py` in the MoE suite](https://github.com/intel/intel-xpu-backend-for-triton/pull/7886) — Adds a native fallback for an unconditional kernel-library import and makes the fp8 capability check skip rather than raise on XPU, so the upstream fused mixture-of-experts test can run at all. Closes [#8011](https://github.com/intel/intel-xpu-backend-for-triton/issues/8011). (+170/-3, @wdziurdz)
+- [#8031 Stop running vLLM benchmarks on max1550 automatically](https://github.com/intel/intel-xpu-backend-for-triton/pull/8031) — Makes the max1550 vLLM benchmark run opt-in rather than scheduled. (+1/-50, @whitneywhtsang)
+- [#8016 Stop running Triton benchmarks on max1550 automatically](https://github.com/intel/intel-xpu-backend-for-triton/pull/8016) — Makes the max1550 Triton benchmark run opt-in rather than scheduled. (+1/-44, @whitneywhtsang)
 - [#7885 Update SGLang pin to `771e613d`](https://github.com/intel/intel-xpu-backend-for-triton/pull/7885) — Advances the SGLang pin and relocates a test patch hunk to follow a file upstream moved. (+50/-8, @wdziurdz)
 - [#7989 Update Triton shim package version 3.7.2 to 3.8.0](https://github.com/intel/intel-xpu-backend-for-triton/pull/7989) — Bumps the Triton shim package version. (+6/-6, @anmyachev)
 - [#7950 Report `n_spills` in dword-equivalents per lane](https://github.com/intel/intel-xpu-backend-for-triton/pull/7950) — Divides the raw Level Zero spill size by `4 * subgroupSize` so the public `n_spills` matches the CUDA/HIP convention that downstream thresholds are calibrated against; codegen unchanged. (+158/-15, @etiotto)
