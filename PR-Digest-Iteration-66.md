@@ -1,20 +1,20 @@
 # PR Summary
 
-**Period**: 2026-09-13 to 2026-09-26 (Iteration 66) | **Total PRs**: 54 (Xe2/Xe3/Xe3P) | **Lines changed**: +24,002 / -6,373
+**Period**: 2026-09-13 to 2026-09-26 (Iteration 66) | **Total PRs**: 65 (Xe2/Xe3/Xe3P) | **Lines changed**: +28,855 / -7,302
 
 ---
 
-## Triton XPU BE (Xe2/Xe3/Xe3P) (54 PRs, +24,002 / -6,373)
+## Triton XPU BE (Xe2/Xe3/Xe3P) (65 PRs, +28,855 / -7,302)
 
 > The compiler got noticeably smarter about register usage: several passes now measure real register pressure before moving
 > work around, which prevents slowdowns from spilling on large matrix and attention kernels. A cluster of fixes closed
 > out-of-bounds memory reads and restored stable support for the Long Term Support driver, and the 3.9.0 release branch
-> received the key fixes. Six upstream synchronizations were completed with a 98.88–99.22% test pass rate.
+> received the key fixes. Seven upstream synchronizations were completed with a 98.88–99.22% test pass rate.
 
 **Key accomplishments:**
 - Made register-saving optimizations decide from measured register pressure instead of guesswork, and fixed a units bug that had effectively disabled one of those checks
 - Added a new optimization that removes redundant memory reads commonly produced by PyTorch's compiler
-- Fixed several bugs that could read memory out of bounds or produce invalid hardware instructions
+- Fixed several bugs that could read memory out of bounds, produce invalid hardware instructions, or crash the compiler or the Python process
 - Restored stable Long Term Support driver builds, including recovering a 21% slowdown on one PyTorch benchmark
 - Improved vLLM attention performance (about 10% on average, up to 3x on some shapes) and re-enabled SGLang end-to-end testing
 
@@ -34,8 +34,11 @@ Register-pressure-aware scheduling and layout decisions, plus a new pass that re
 
 ### Correctness & Memory Access
 
-Fixes for out-of-bounds reads, invalid hardware block messages, and missing atomic support, plus earlier resource-limit checks.
+Fixes for out-of-bounds reads, invalid hardware block messages, missing atomic support, a compiler divide-by-zero, and kernel launch failures that aborted the process, plus earlier resource-limit checks.
 
+- [#8069 Fix out-of-bounds loads from fusing a reshape into a descriptor load](https://github.com/intel/intel-xpu-backend-for-triton/pull/8069) — Makes the bounds declared by FuseReshape match the rank-3 load, including dynamic collapsed indices and runtime-empty dimensions, so fused loads no longer read outside the tensor. (+2224/-66, @etiotto)
+- [#8173 Raise instead of aborting when a kernel launch is rejected](https://github.com/intel/intel-xpu-backend-for-triton/pull/8173) — Catches SYCL exceptions from kernel submit and raises `IntelGPUError`, instead of aborting the Python process and every pytest-xdist test queued on the worker. (+22/-3, @whitneywhtsang)
+- [#8156 Take an int64_t divisor in `ttgi::isDivisible` and reject non-positive ones](https://github.com/intel/intel-xpu-backend-for-triton/pull/8156) — Stops a zero divisor from raising SIGFPE and i64 divisors from being narrowed to `unsigned` and proving false divisibility; addresses parts of [#8073](https://github.com/intel/intel-xpu-backend-for-triton/issues/8073). (+129/-17, @Niz13)
 - [#8128 Emulate sub-word atomic load and store](https://github.com/intel/intel-xpu-backend-for-triton/pull/8128) — Emulates 8- and 16-bit atomic load/store on top of 32-bit word atomics (load + extract, CAS-loop store), since most Intel targets lack native sub-word atomics (fixes [#8027](https://github.com/intel/intel-xpu-backend-for-triton/issues/8027)). (+221/-29, @wdziurdz)
 - [#8100 Wrap descriptor candidates in DescriptorDefinitions](https://github.com/intel/intel-xpu-backend-for-triton/pull/8100) — Wraps every tensor-descriptor definition reachable from a value in a DescriptorDefinitions class, so callers can no longer silently assume the first candidate (closes [#6873](https://github.com/intel/intel-xpu-backend-for-triton/issues/6873)). (+511/-91, @etiotto)
 - [#8124 Check the shared memory limit before lowering to LLVM (#8120)](https://github.com/intel/intel-xpu-backend-for-triton/pull/8124) — Backport of [#8120](https://github.com/intel/intel-xpu-backend-for-triton/issues/8120) to release/3.9.0. (+30/-12, @whitneywhtsang)
@@ -48,6 +51,7 @@ Fixes for out-of-bounds reads, invalid hardware block messages, and missing atom
 
 Brings the Long Term Support driver back in line with the rolling driver: extension gating, spill-rebuild policy, and LTS-specific workarounds.
 
+- [#8198 Keep umulhi on the mul_hi builtin for the LTS driver](https://github.com/intel/intel-xpu-backend-for-triton/pull/8198) — Restores the libdevice mul_hi lowering for `tl.umulhi` on LTS only, since the LTS IGC compiled upstream's i128 multiply to zeros after [#8144](https://github.com/intel/intel-xpu-backend-for-triton/issues/8144). (+28/-0, @wdziurdz)
 - [#8141 Key the bfloat16 translator workaround on the allowed extension set](https://github.com/intel/intel-xpu-backend-for-triton/pull/8141) — Drives the LTS bfloat16 translator fallback off the allowed SPIR-V extension set rather than an environment variable set on every compile. (+6/-15, @whitneywhtsang)
 - [#8140 Do not allow SPIR-V extensions unknown to the LTS driver's IGC](https://github.com/intel/intel-xpu-backend-for-triton/pull/8140) — Stops allowing 12 SPIR-V extensions that the LTS driver's IGC does not recognize. (+24/-15, @whitneywhtsang)
 - [#8149 Skip the LTS bf16<->f16 and fp16 scaled_dot failures](https://github.com/intel/intel-xpu-backend-for-triton/pull/8149) — Skip-lists LTS-only bf16<->f16 conversion and fp16 scaled_dot failures that appeared after the [#8088](https://github.com/intel/intel-xpu-backend-for-triton/issues/8088) upstream merge. (+19/-0, @whitneywhtsang)
@@ -60,10 +64,11 @@ Brings the Long Term Support driver back in line with the rolling driver: extens
 
 ### Upstream Alignment
 
-Six synchronizations with OpenAI Triton, plus cleanups that move Intel-only code out of shared files to cut merge friction.
+Seven synchronizations with OpenAI Triton, plus cleanups that move Intel-only code out of shared files to cut merge friction.
 
-_6 upstream merges from OpenAI Triton (commits `dd34455`, `30dd06e`, `e376b3c`, `10d342c`, `8a51a34`, `9c17b7a`) — pass rate 98.88–99.22%._
+_7 upstream merges from OpenAI Triton (commits `3a07c15`, `8a51a34`, `10d342c`, `c7342ca`, `30dd06e`, `dd34455`, `2ff84c3`) — pass rate 98.88–99.22%._
 
+- [#8127 Move Intel test passes into `third_party/intel/test/lib/Analysis`](https://github.com/intel/intel-xpu-backend-for-triton/pull/8127) — Moves five Intel-only analysis test passes into an Intel test library, matching the layout upstream already uses for AMD. (+27/-6, @mieshkiwrk)
 - [#8096 Reduce core divergence in `triton-opt`, two lit tests and `AsmDict`](https://github.com/intel/intel-xpu-backend-for-triton/pull/8096) — Reduces divergence from upstream in triton-opt dialect registration, two lit tests and AsmDict (closes [#8095](https://github.com/intel/intel-xpu-backend-for-triton/issues/8095), part of [#2030](https://github.com/intel/intel-xpu-backend-for-triton/issues/2030)). (+7/-7, @mieshkiwrk)
 - [#8061 Move the pass-manager timing binding to the Intel backend](https://github.com/intel/intel-xpu-backend-for-triton/pull/8061) — Moves the pass-manager timing binding into the Intel backend, making python/src/ir.cc identical to upstream. (+39/-39, @mieshkiwrk)
 - [#7991 Move the Intel reduce scratch helpers to the Intel backend](https://github.com/intel/intel-xpu-backend-for-triton/pull/7991) — Moves four Intel-only ReduceOpHelper members into the Intel backend as free functions. (+79/-54, @mieshkiwrk)
@@ -73,6 +78,11 @@ _6 upstream merges from OpenAI Triton (commits `dd34455`, `30dd06e`, `e376b3c`, 
 
 vLLM and SGLang enablement and tuning, benchmark infrastructure, the 3.9.0 version bump, and CI reliability.
 
+- [#8134 Update pin](https://github.com/intel/intel-xpu-backend-for-triton/pull/8134) — Bumps the vLLM pin with no vLLM benchmark impact on B580 CI; closes [#8084](https://github.com/intel/intel-xpu-backend-for-triton/issues/8084). (+136/-109, @quinnlp)
+- [#8007 Add an e2e suite covering the two forward-path kernels](https://github.com/intel/intel-xpu-backend-for-triton/pull/8007) — Adds a `--sglang-e2e` suite running upstream's XPU basic test, the only one that reaches the SGLang position and request-to-token-pool kernels. (+108/-10, @wdziurdz)
+- [#8182 Switch CodeQL jobs to cpu/runner-0.0.22 runner label](https://github.com/intel/intel-xpu-backend-for-triton/pull/8182) — Moves the CodeQL analyze and report jobs to the CPU runner label used elsewhere in CI. (+6/-2, @kwasd)
+- [#8006 Enable the dense attention unittests on XPU](https://github.com/intel/intel-xpu-backend-for-triton/pull/8006) — Routes the SGLang dense attention tests' device gate, RNG seeding and capture stream through the device module, taking the suite from 8 to 18 passing; closes [#8010](https://github.com/intel/intel-xpu-backend-for-triton/issues/8010). (+203/-4, @wdziurdz)
+- [#8116 Remove skips for fixed Dynamo stream registration](https://github.com/intel/intel-xpu-backend-for-triton/pull/8116) — Removes vLLM MRv2 skips after the upstream vLLM fix for Dynamo stream registration; closes [#7160](https://github.com/intel/intel-xpu-backend-for-triton/issues/7160). (+12/-36, @sarah12121212)
 - [#8130 Install sgl-kernel-xpu in the BMG jobs](https://github.com/intel/intel-xpu-backend-for-triton/pull/8130) — Builds and installs sgl-kernel-xpu at a pinned commit in the BMG SGLang jobs so the e2e suite can load models again. (+390/-10, @wdziurdz)
 - [#7883 Use tensor descriptors in the fla kernels on the GDN path](https://github.com/intel/intel-xpu-backend-for-triton/pull/7883) — Converts the fla kernels on the SGLang GDN path from block pointers to tensor descriptors, re-enabling 29 skipped tests. (+656/-62, @wdziurdz)
 - [#8097 Clean-up unified attention benchmark patch and re-add dead batch invariance clause](https://github.com/intel/intel-xpu-backend-for-triton/pull/8097) — Tidies the vLLM unified attention benchmark patch and restores the batch-invariance clause. (+15/-19, @quinnlp)
